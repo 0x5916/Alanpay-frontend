@@ -15,6 +15,7 @@ const Transfer = lazy(() => import('./pages/Transfer'));
 const History = lazy(() => import('./pages/History'));
 const QRCode = lazy(() => import('./pages/QRCode'));
 const QuickPay = lazy(() => import('./pages/QuickPay'));
+const TransactionDetails = lazy(() => import('./pages/TransactionDetails'));
 
 // Styles
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -77,6 +78,14 @@ const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <History />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/transaction-details" 
+                element={
+                  <ProtectedRoute>
+                    <TransactionDetails />
                   </ProtectedRoute>
                 } 
               />

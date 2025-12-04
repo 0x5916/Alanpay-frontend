@@ -7,3 +7,4 @@ export { default as Withdraw } from './Withdraw';
 export { default as Transfer } from './Transfer';
 export { default as History } from './History';
 export { default as QRCode } from './QRCode';
+export { default as TransactionDetails } from './TransactionDetails';

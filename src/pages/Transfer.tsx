@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Form, Button, Container, Row, Col, InputGroup } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faExchangeAlt,
@@ -17,6 +17,7 @@ import { BackToDashboardButton } from '../components/BackToDashboard';
 import { StatusMessage } from '../components/StatusMessage';
 
 const Transfer: React.FC = () => {
+  const navigate = useNavigate();
   const { balance, refreshBalance } = useBalance();
   const { token: urlToken } = useParams<{ token: string }>();
   const [formData, setFormData] = useState({
@@ -170,23 +171,15 @@ const Transfer: React.FC = () => {
 
       const response = await paymentAPI.transfer(transferData);
       console.log('Transfer response:', response);
+      console.log('Transaction data:', response.data);
       
-      if (response.success) {
-        const successMsg = `Successfully transferred ${new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: 'USD',
-        }).format(parseFloat(formData.amount))} to ${formData.recipient_username}!`;
-        console.log('Setting success message:', successMsg);
-        setSuccess(successMsg);
-        
+      if (response.success && response.data) {
         // Refresh balance
         await refreshBalance();
         
-        // Clear form
-        setFormData({
-          recipient_username: '',
-          amount: '',
-          description: '',
+        // Navigate to transaction details page with transaction data
+        navigate('/transaction-details', {
+          state: { transaction: response.data }
         });
       } else {
         console.log('Transfer failed:', response.error);

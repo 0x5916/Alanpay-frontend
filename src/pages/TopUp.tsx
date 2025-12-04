@@ -5,6 +5,7 @@ import {
   faPlusCircle,
   faDollarSign,
 } from '@fortawesome/free-solid-svg-icons';
+import { useNavigate } from 'react-router-dom';
 import { useBalance } from '../hooks/useBalance';
 import paymentAPI from '../services/api';
 import Layout from '../components/Layout';
@@ -17,6 +18,7 @@ import { useCurrencyFormatter } from '../hooks/useCurrencyFormatter';
 import { BackToDashboardButton } from '../components/BackToDashboard';
 
 const TopUp: React.FC = () => {
+  const navigate = useNavigate();
   const { refreshBalance } = useBalance();
   const [amount, setAmount] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,17 +58,16 @@ const TopUp: React.FC = () => {
     try {
       const response = await paymentAPI.topup({ amount: amount });
       console.log('Top-up response:', response);
+      console.log('Transaction data:', response.data);
       
-      if (response.success) {
-        const successMsg = `Successfully added ${formatCurrency(parseFloat(amount))} to your account!`;
-        console.log('Setting success message:', successMsg);
-        setSuccess(successMsg);
-        
+      if (response.success && response.data) {
         // Refresh balance
         await refreshBalance();
         
-        // Clear form
-        setAmount('');
+        // Navigate to transaction details page with transaction data
+        navigate('/transaction-details', {
+          state: { transaction: response.data }
+        });
       } else {
         console.log('Top-up failed:', response.error);
         setError(response.error || 'Top-up failed. Please try again.');
@@ -77,7 +78,7 @@ const TopUp: React.FC = () => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [amount, validationError, formatCurrency, refreshBalance]);
+  }, [amount, validationError, refreshBalance, navigate]);
 
   const infoMessage = `Add money to your account. Maximum top-up amount is ${formatCurrency(CURRENCY_LIMITS.MAX_TOPUP)} per transaction.`;
 

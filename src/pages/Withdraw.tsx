@@ -5,6 +5,7 @@ import {
   faMinusCircle,
   faDollarSign,
 } from '@fortawesome/free-solid-svg-icons';
+import { useNavigate } from 'react-router-dom';
 import { useBalance } from '../hooks/useBalance';
 import paymentAPI from '../services/api';
 import Layout from '../components/Layout';
@@ -12,6 +13,7 @@ import { BackToDashboardButton } from '../components/BackToDashboard';
 import { StatusMessage } from '../components/StatusMessage';
 
 const Withdraw: React.FC = () => {
+  const navigate = useNavigate();
   const { balance, refreshBalance } = useBalance();
   const [amount, setAmount] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,20 +71,16 @@ const Withdraw: React.FC = () => {
     try {
       const response = await paymentAPI.withdraw({ amount: amount });
       console.log('Withdraw response:', response);
+      console.log('Transaction data:', response.data);
       
-      if (response.success) {
-        const successMsg = `Successfully withdrew ${new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: 'USD',
-        }).format(parseFloat(amount))} from your account!`;
-        console.log('Setting success message:', successMsg);
-        setSuccess(successMsg);
-        
+      if (response.success && response.data) {
         // Refresh balance
         await refreshBalance();
         
-        // Clear form
-        setAmount('');
+        // Navigate to transaction details page with transaction data
+        navigate('/transaction-details', {
+          state: { transaction: response.data }
+        });
       } else {
         console.log('Withdraw failed:', response.error);
         setError(response.error || 'Withdrawal failed. Please try again.');
